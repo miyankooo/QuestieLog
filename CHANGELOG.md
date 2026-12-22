@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/miyankooo/QuestieLog/compare/v1.1.1...v2.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* the addon's folder is now QuestieLog, and /ql and /questielog replace the old slash commands. Settings and the key binding start fresh. Restart the game after the update.
+
+### Features
+
+* Questie Guide is now Questie Log ([13dad5d](https://github.com/miyankooo/QuestieLog/commit/13dad5d4491a96ffafe5e559fb9468f4e6483b48))
+
 ## [1.1.1](https://github.com/miyankooo/QuestieLog/compare/v1.1.0...v1.1.1) (2026-12-17)
 
 

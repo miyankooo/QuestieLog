@@ -1,4 +1,4 @@
-# Questie Guide
+# Questie Log
 
 Questie's quest data as a leveling guide, no Questie needed: every quest you can pick up now, and the best zone to go next.
 
@@ -23,7 +23,7 @@ Questie's quest data as a leveling guide, no Questie needed: every quest you can
 
 ## Quick start
 
-1. Click the minimap button or type `/qg`
+1. Click the minimap button or type `/ql`
 2. Read the Next banner, or press Current Zone
 3. Click a quest to pin its giver, then follow the arrow
 4. Click a quest in your log to lead the arrow to its objectives or turn-in
@@ -33,6 +33,6 @@ Questie's quest data as a leveling guide, no Questie needed: every quest you can
 
 - Quest givers match your faction
 - Quests that start at an object, such as a wanted poster, are pinned too
-- `/qg minimap` hides or shows the minimap button
-- `/qg reset` moves the window back to the center
-- `/qg help` lists the commands
+- `/ql minimap` hides or shows the minimap button
+- `/ql reset` moves the window back to the center
+- `/ql help` lists the commands

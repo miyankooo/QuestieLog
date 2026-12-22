@@ -123,17 +123,17 @@ local function CreateFilterDropdown(parent, width)
     return dropdown
 end
 
--- Blizzard's yellow help tip as an own HelpTipTemplate frame on the target, never HelpTip:Show, which takes a frame from Blizzard's shared pool and taints the help tips Blizzard shows later. It shows each time its target shows until the player closes it or uses the feature, then never again on the account; it hides with its target without being marked, and /qg intro clears the flag. Init leaves acknowledged set from an earlier close (HelpTip.lua:419-431, 495, 687), so Reset runs before every Init.
+-- Blizzard's yellow help tip as an own HelpTipTemplate frame on the target, never HelpTip:Show, which takes a frame from Blizzard's shared pool and taints the help tips Blizzard shows later. It shows each time its target shows until the player closes it or uses the feature, then never again on the account; it hides with its target without being marked, and /ql intro clears the flag. Init leaves acknowledged set from an earlier close (HelpTip.lua:419-431, 495, 687), so Reset runs before every Init.
 local function AttachTip(target, text, targetPoint, relativeRegion)
     local tip
     local info = {
         text = text,
         buttonStyle = HelpTip.ButtonStyle.Close,
         targetPoint = targetPoint,
-        onAcknowledgeCallback = function() QuestieGuideDB.tipSeen = true end,
+        onAcknowledgeCallback = function() QuestieLogDB.tipSeen = true end,
     }
     local function ShowTip()
-        if QuestieGuideDB.tipSeen or (tip and tip:IsShown()) then return end
+        if QuestieLogDB.tipSeen or (tip and tip:IsShown()) then return end
         if not tip then
             tip = CreateFrame("Frame", nil, target, "HelpTipTemplate")
             tip.width = HelpTip.width
@@ -148,7 +148,7 @@ local function AttachTip(target, text, targetPoint, relativeRegion)
 
     -- The player used the feature: the tip goes for good, shown or not.
     local function Retire()
-        if tip and tip.info then tip:Acknowledge() else QuestieGuideDB.tipSeen = true end
+        if tip and tip.info then tip:Acknowledge() else QuestieLogDB.tipSeen = true end
     end
     return ShowTip, Retire
 end
@@ -166,7 +166,7 @@ end
 local BELOW_OPTIONS = bandOptions(RANGE_LIMIT.BELOW)
 local ABOVE_OPTIONS = bandOptions(RANGE_LIMIT.ABOVE)
 
--- Filter menu families, a title and its checkboxes each; the keys live under QuestieGuideDB.filters.
+-- Filter menu families, a title and its checkboxes each; the keys live under QuestieLogDB.filters.
 local FILTER_FAMILIES = {
     {
         title = "Availability",
@@ -192,12 +192,12 @@ local RANGE_KEYS = { "showCompleted", "levelBelow", "levelAbove" }
 
 local function filtersAreDefault()
     for key, default in pairs(DEFAULTS.filters) do
-        if QuestieGuideDB.filters[key] ~= default then
+        if QuestieLogDB.filters[key] ~= default then
             return false
         end
     end
     for _, key in ipairs(RANGE_KEYS) do
-        if QuestieGuideDB[key] ~= DEFAULTS[key] then
+        if QuestieLogDB[key] ~= DEFAULTS[key] then
             return false
         end
     end
@@ -206,10 +206,10 @@ end
 
 local function resetFilters()
     for key, default in pairs(DEFAULTS.filters) do
-        QuestieGuideDB.filters[key] = default
+        QuestieLogDB.filters[key] = default
     end
     for _, key in ipairs(RANGE_KEYS) do
-        QuestieGuideDB[key] = DEFAULTS[key]
+        QuestieLogDB[key] = DEFAULTS[key]
     end
     invalidateScan()
     renderList()
@@ -217,14 +217,14 @@ end
 
 -- The level range decides which quests the scan lists, so every change rescans.
 local function setRangeSetting(dbKey, value)
-    QuestieGuideDB[dbKey] = value
+    QuestieLogDB[dbKey] = value
     invalidateScan()
     renderList()
 end
 
 -- Sorting only reorders the cached scan.
 local function setSortSetting(dbKey, value)
-    QuestieGuideDB[dbKey] = value
+    QuestieLogDB[dbKey] = value
     renderList()
 end
 
@@ -232,7 +232,7 @@ end
 local function addRadios(description, dbKey, options, onSelect, response)
     for _, option in ipairs(options) do
         description:CreateRadio(option.label,
-            function() return QuestieGuideDB[dbKey] == option.value end,
+            function() return QuestieLogDB[dbKey] == option.value end,
             function()
                 onSelect(dbKey, option.value)
                 return response
@@ -242,7 +242,7 @@ end
 
 -- Filters only narrow the rows on screen, so a toggle re-renders without a rescan. The menu rereads every state on open, and the template rechecks its reset button after each click.
 local function setupFilterMenu(_, rootDescription)
-    local filters = QuestieGuideDB.filters
+    local filters = QuestieLogDB.filters
     for _, family in ipairs(FILTER_FAMILIES) do
         rootDescription:CreateTitle(family.title)
         for _, spec in ipairs(family.specs) do
@@ -256,9 +256,9 @@ local function setupFilterMenu(_, rootDescription)
     end
     rootDescription:CreateDivider()
     rootDescription:CreateCheckbox("Show Ready for Turn-In",
-        function() return QuestieGuideDB.showCompleted end,
+        function() return QuestieLogDB.showCompleted end,
         function()
-            QuestieGuideDB.showCompleted = not QuestieGuideDB.showCompleted
+            QuestieLogDB.showCompleted = not QuestieLogDB.showCompleted
             renderList()
         end)
 
@@ -325,12 +325,12 @@ local function onWindowShow(frame)
     end)
 end
 
--- Builds the window on first open and returns it afterwards. The shared tool window keeps its place in QuestieGuideDB.position; the primary action, Current Zone, takes the bar's bottom-right corner with Collapse All beside it.
+-- Builds the window on first open and returns it afterwards. The shared tool window keeps its place in QuestieLogDB.position; the primary action, Current Zone, takes the bar's bottom-right corner with Collapse All beside it.
 local function buildMainFrame()
     if ns.mainFrame then
         return ns.mainFrame
     end
-    local frame = CreateWindow("QuestieGuideFrame", ns.title, ADDON_ICON, LAYOUT.FRAME_W, LAYOUT.FRAME_H, QuestieGuideDB.position)
+    local frame = CreateWindow("QuestieLogFrame", ns.title, ADDON_ICON, LAYOUT.FRAME_W, LAYOUT.FRAME_H, QuestieLogDB.position)
     buildQuestList(frame)
     buildSearchBox(frame)
     buildFilterDropdown(frame)

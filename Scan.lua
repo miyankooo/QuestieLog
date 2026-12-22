@@ -388,8 +388,8 @@ end
 
 -- Apply the user's sort mode + direction in place. Cheap; safe to call every render. Zones without a value for the chosen metric sort to the END regardless of direction (so the player sees only zones with available quests at the top). The zone the player stands in leads, as the native quest log lists the quests of the current map first.
 local function sortZones(zoneOrder, byZone, currentZoneName)
-    local mode = QuestieGuideDB.sortMode
-    local desc = QuestieGuideDB.sortDir == "desc"
+    local mode = QuestieLogDB.sortMode
+    local desc = QuestieLogDB.sortDir == "desc"
 
     local function compareNumeric(getValue)
         local missing = desc and -math.huge or math.huge

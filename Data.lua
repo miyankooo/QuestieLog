@@ -489,7 +489,7 @@ end
 
 -- Single authority for the player's level band, shared by display, XP and routing: the below / above band minus red quests. The saved band sizes stay clamped by loadSavedVariables and the menu.
 local function passesPlayerBand(level, playerLevel)
-    return isLevelInBand(level, playerLevel, QuestieGuideDB.levelBelow, QuestieGuideDB.levelAbove)
+    return isLevelInBand(level, playerLevel, QuestieLogDB.levelBelow, QuestieLogDB.levelAbove)
         and not isQuestRedForPlayer(level, playerLevel)
 end
 

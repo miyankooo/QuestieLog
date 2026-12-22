@@ -133,18 +133,18 @@ end
 
 -- An absent table marks the account's first load with the addon; the welcome line prints for it at login.
 local function loadSavedVariables()
-    if type(QuestieGuideDB) ~= "table" then
+    if type(QuestieLogDB) ~= "table" then
         ns.firstRun = true
-        QuestieGuideDB = {}
+        QuestieLogDB = {}
     end
-    applyDefaults(QuestieGuideDB, DEFAULTS)
-    QuestieGuideDB.levelBelow = clampRange(QuestieGuideDB.levelBelow, RANGE_LIMIT.BELOW)
-    QuestieGuideDB.levelAbove = clampRange(QuestieGuideDB.levelAbove, RANGE_LIMIT.ABOVE)
-    if not isKnownOption(SORT_BY_OPTIONS, QuestieGuideDB.sortMode) then
-        QuestieGuideDB.sortMode = DEFAULTS.sortMode
+    applyDefaults(QuestieLogDB, DEFAULTS)
+    QuestieLogDB.levelBelow = clampRange(QuestieLogDB.levelBelow, RANGE_LIMIT.BELOW)
+    QuestieLogDB.levelAbove = clampRange(QuestieLogDB.levelAbove, RANGE_LIMIT.ABOVE)
+    if not isKnownOption(SORT_BY_OPTIONS, QuestieLogDB.sortMode) then
+        QuestieLogDB.sortMode = DEFAULTS.sortMode
     end
-    if not isKnownOption(SORT_DIR_OPTIONS, QuestieGuideDB.sortDir) then
-        QuestieGuideDB.sortDir = DEFAULTS.sortDir
+    if not isKnownOption(SORT_DIR_OPTIONS, QuestieLogDB.sortDir) then
+        QuestieLogDB.sortDir = DEFAULTS.sortDir
     end
 end
 

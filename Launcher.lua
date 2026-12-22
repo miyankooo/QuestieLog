@@ -72,11 +72,11 @@ local function CreateLauncher(icon, db, onClick, fillTooltip)
     end
 end
 
--- Shows or hides the minimap button, set up at login; LibDBIcon keeps its position in QuestieGuideDB.minimap. Addon-manager bars (Titan Panel, ChocolateBar) pick up the same LDB launcher.
+-- Shows or hides the minimap button, set up at login; LibDBIcon keeps its position in QuestieLogDB.minimap. Addon-manager bars (Titan Panel, ChocolateBar) pick up the same LDB launcher.
 local setMinimapShown
 
 local function setupLauncher()
-    setMinimapShown = CreateLauncher(ADDON_ICON, QuestieGuideDB.minimap, function(button)
+    setMinimapShown = CreateLauncher(ADDON_ICON, QuestieLogDB.minimap, function(button)
         if button == "LeftButton" then
             toggleIfReady()
         end
@@ -97,15 +97,15 @@ local function formatZoneLink(zoneName, areaId)
     return formatLink(zoneName, "zone", areaId)
 end
 
--- The first load on an account says what the guide does and links the window.
+-- The first load on an account says what the addon does and links the window.
 local function printWelcome()
     ns.Print("Lists the quests you can pick up now, grouped by zone and rated by XP. Open the " .. formatLink(ns.title)
-        .. " window or type /qg to see the best zone for your next trip.")
+        .. " window or type /ql to see the best zone for your next trip.")
 end
 
--- /qg intro: the welcome line now, and the help tip again, at once while the window is open, else when it next opens.
+-- /ql intro: the welcome line now, and the help tip again, at once while the window is open, else when it next opens.
 local function replayIntro()
-    QuestieGuideDB.tipSeen = nil
+    QuestieLogDB.tipSeen = nil
     printWelcome()
     local frame = ns.mainFrame
     if frame and frame.filterDropdown:IsVisible() then frame.showTip() end
@@ -147,36 +147,36 @@ EventRegistry:RegisterCallback("SetItemRef", function(_, link)
 end, ns)
 
 -- Key binding entry point; Bindings.xml can only call named globals. The name global labels the entry under Key Bindings, mirroring how Questie registers its Journey toggle.
-BINDING_NAME_QUESTIEGUIDE_TOGGLE = "Toggle Window"
+BINDING_NAME_QUESTIELOG_TOGGLE = "Toggle Window"
 
-function QuestieGuide_Toggle()
+function QuestieLog_Toggle()
     toggleIfReady()
 end
 
--- One long command and one short alias. The bare command opens the window even when the minimap button is hidden; help, intro and minimap are the shared words, reset rescues a window dragged off-screen, and any other word prints the hint. The window holds QuestieGuideDB.position itself, so reset empties it in place.
-SLASH_QUESTIEGUIDE1, SLASH_QUESTIEGUIDE2 = "/questieguide", "/qg"
-SlashCmdList.QUESTIEGUIDE = function(message)
+-- One long command and one short alias. The bare command opens the window even when the minimap button is hidden; help, intro and minimap are the shared words, reset rescues a window dragged off-screen, and any other word prints the hint. The window holds QuestieLogDB.position itself, so reset empties it in place.
+SLASH_QUESTIELOG1, SLASH_QUESTIELOG2 = "/questielog", "/ql"
+SlashCmdList.QUESTIELOG = function(message)
     local command = strtrim(message or ""):lower()
     if command == "" then
         toggleIfReady()
     elseif command == "help" or command == "?" then
-        ns.Print("Type /qg to open the window, /qg intro to see the welcome line and the tip again, "
-            .. "/qg minimap to show or hide the minimap button, /qg reset to move the window back to the center, or /qg help for this list.")
+        ns.Print("Type /ql to open the window, /ql intro to see the welcome line and the tip again, "
+            .. "/ql minimap to show or hide the minimap button, /ql reset to move the window back to the center, or /ql help for this list.")
     elseif command == "intro" then
         replayIntro()
     elseif command == "minimap" then
-        local show = QuestieGuideDB.minimap.hide
+        local show = QuestieLogDB.minimap.hide
         setMinimapShown(show)
-        if not show then ns.Print("Minimap button hidden. Type /qg minimap to show it again.") end
+        if not show then ns.Print("Minimap button hidden. Type /ql minimap to show it again.") end
     elseif command == "reset" then
-        wipe(QuestieGuideDB.position)
+        wipe(QuestieLogDB.position)
         if ns.mainFrame then
             ns.mainFrame:ClearAllPoints()
             ns.mainFrame:SetPoint("CENTER")
         end
         ns.Print("Window position reset.")
     else
-        ns.Print("Unknown command. Type /qg help for the list.")
+        ns.Print("Unknown command. Type /ql help for the list.")
     end
 end
 

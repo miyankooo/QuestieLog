@@ -1,4 +1,4 @@
--- QuestieGuide: zone-bucketed quest browser sourced from QuestieDB. This file holds the shared constants, saved-variable defaults and the QuestieDB check.
+-- QuestieLog: zone-bucketed quest browser sourced from QuestieDB. This file holds the shared constants, saved-variable defaults and the QuestieDB check.
 local addonName, ns = ...
 
 -- The toc Title, the spaced name every player-facing surface shows: window title, launcher, addon menu and chat prefix.
@@ -115,13 +115,13 @@ local ADDON_ICON = "Interface\\Icons\\INV_Misc_Map02"
 
 local MAX_CHAIN_DEPTH = 12
 
--- The QuestieDB contract this guide is written against. GetLibQuestieDB accepts a range, so additive QuestieDB releases keep working.
+-- The QuestieDB contract this addon is written against. GetLibQuestieDB accepts a range, so additive QuestieDB releases keep working.
 local QUESTIE_DB_CONTRACT = 6
--- A QuestieDB before 1.1.12 has no GetLibQuestieDB, only its global. Contract 4 is the oldest with every table this guide reads.
+-- A QuestieDB before 1.1.12 has no GetLibQuestieDB, only its global. Contract 4 is the oldest with every table this addon reads.
 local QUESTIE_DB_LEGACY_CONTRACT = 4
 
 local QUESTIE_DB_MISSING = "QuestieDB is not loaded, so the quest list can't open. Enable QuestieDB in the AddOns list and reload."
-local QUESTIE_DB_UNSUPPORTED = "This QuestieDB version is not supported, so the quest list can't open. Update QuestieDB and Questie Guide."
+local QUESTIE_DB_UNSUPPORTED = "This QuestieDB version is not supported, so the quest list can't open. Update QuestieDB and Questie Log."
 
 -- QuestieDB is a toc dependency, so it has loaded and applied its own corrections before this file runs. Returns the library, or nil and why the window stays closed.
 local function loadQuestDB()

@@ -365,7 +365,7 @@ end
 -- First zone/bucket in display order holding a pickable or in-log row for the quest, honoring the active filters so the jump only targets a row that actually renders.
 local function findListedQuest(questId)
     local byZone = ensureScan()
-    local filters = QuestieGuideDB.filters
+    local filters = QuestieLogDB.filters
     for _, zoneName in ipairs(lastZoneOrder) do
         local entry = byZone[zoneName]
         if entry then
@@ -403,8 +403,8 @@ local function jumpToQuestInList(questId)
 
     -- The jump target becomes the selected row so the eye keeps it after the blink fades.
     selectedQuestId = questId
-    QuestieGuideDB.zoneCollapsed[zoneName] = false
-    QuestieGuideDB.groupCollapsed[zoneName .. "||" .. subKey] = false
+    QuestieLogDB.zoneCollapsed[zoneName] = false
+    QuestieLogDB.groupCollapsed[zoneName .. "||" .. subKey] = false
     renderList()
     local target = rowTargets[questId]
     if not target or not ns.mainFrame or not ns.mainFrame.scroll then
@@ -500,7 +500,7 @@ end
 -- A click flips the header's own saved state, a category's independent of its zone's, so Collapse All's collapsed categories stay collapsed. A right-click on a zone focuses it: every other zone and the completed section collapse, this one expands.
 local function onHeaderClick(self, button)
     if button == "RightButton" and self.stats then
-        local zoneCollapsedDB = QuestieGuideDB.zoneCollapsed
+        local zoneCollapsedDB = QuestieLogDB.zoneCollapsed
         for _, other in ipairs(lastZoneOrder) do
             zoneCollapsedDB[other] = other ~= self.key
         end
@@ -734,12 +734,12 @@ end
 
 -- Ready for Turn-In section at the top of the list: turn-in zones sorted by count, quests styled like the zone buckets below. Returns true when it drew anything so the zone loop and empty-state message can account for it.
 local function renderCompletedSection()
-    if not QuestieGuideDB.showCompleted then
+    if not QuestieLogDB.showCompleted then
         lastCompletedZones = {}
         return false
     end
-    local zoneCollapsedDB = QuestieGuideDB.zoneCollapsed
-    local groupCollapsedDB = QuestieGuideDB.groupCollapsed
+    local zoneCollapsedDB = QuestieLogDB.zoneCollapsed
+    local groupCollapsedDB = QuestieLogDB.groupCollapsed
     local completedByZone, completedZoneOrder = collectCompletedByZone()
     lastCompletedZones = completedZoneOrder
 
@@ -809,7 +809,7 @@ local function renderEmptyState(filters)
     emptyState:SetText(msg)
     emptyState:Show()
 
-    local below, above = QuestieGuideDB.levelBelow, QuestieGuideDB.levelAbove
+    local below, above = QuestieLogDB.levelBelow, QuestieLogDB.levelAbove
     local actionText, help, action
     if not anyBucket then
         actionText = "Show Both"
@@ -830,8 +830,8 @@ local function renderEmptyState(filters)
         actionText = "Widen Level Range"
         help = "Adds up to two levels below and two above your level to the range."
         action = function()
-            QuestieGuideDB.levelBelow = clampRange(below + 2, RANGE_LIMIT.BELOW)
-            QuestieGuideDB.levelAbove = clampRange(above + 2, RANGE_LIMIT.ABOVE)
+            QuestieLogDB.levelBelow = clampRange(below + 2, RANGE_LIMIT.BELOW)
+            QuestieLogDB.levelAbove = clampRange(above + 2, RANGE_LIMIT.ABOVE)
             ns.mainFrame.filterDropdown:ValidateResetState()
             invalidateScan()
             renderList()
@@ -858,13 +858,13 @@ function renderList()
     rowTargets = {}
     zoneHeaderTops = {}
     local bestZoneName = findBestZone(byZone, zoneOrder)
-    local filters = QuestieGuideDB.filters
+    local filters = QuestieLogDB.filters
     index, y = 1, 0
     headerCount, subHeaderCount = 0, 0
     local renderedZones = 0
 
-    local zoneCollapsedDB = QuestieGuideDB.zoneCollapsed
-    local groupCollapsedDB = QuestieGuideDB.groupCollapsed
+    local zoneCollapsedDB = QuestieLogDB.zoneCollapsed
+    local groupCollapsedDB = QuestieLogDB.groupCollapsed
 
     -- A zone the player never toggled starts collapsed, except the current zone and the Next zone, so a first open leads with the answer instead of every row. A search shows its matches expanded.
     local function isZoneCollapsed(zoneName)
@@ -978,7 +978,7 @@ end
 
 -- Expands the zone and scrolls its header into view; shared by the banner, the Current Zone button, and the chat zone links. Returns false when the zone has no header on screen.
 function expandAndScrollToZone(zoneName)
-    QuestieGuideDB.zoneCollapsed[zoneName] = false
+    QuestieLogDB.zoneCollapsed[zoneName] = false
     renderList()
     local top = zoneHeaderTops[zoneName]
     if not top then
@@ -1023,7 +1023,7 @@ end
 
 -- Attic search box on AddonList's right edge, centred between the title bar and the inset; SearchBoxTemplate brings the magnifier, clear button and placeholder.
 local function buildSearchBox(frame)
-    local searchBox = CreateSearchBox(frame, LAYOUT.SEARCH_W, "QuestieGuideSearchBox")
+    local searchBox = CreateSearchBox(frame, LAYOUT.SEARCH_W, "QuestieLogSearchBox")
     searchBox:SetPoint("RIGHT", frame, "TOPRIGHT", -LAYOUT.SEARCH_RIGHT, (PANEL_INSET_TOP_OFFSET + PANEL_INSET_ATTIC_OFFSET) / 2)
     searchBox.Instructions:SetText("Quest, zone or NPC name")
     HookTooltip(searchBox, function(tooltip)
@@ -1041,8 +1041,8 @@ end
 
 -- Collapses everything when anything is expanded, otherwise expands everything. Bucket state follows the zones, so the button acts as one "show me everything / nothing" control.
 local function toggleAllZones()
-    local zc = QuestieGuideDB.zoneCollapsed
-    local gc = QuestieGuideDB.groupCollapsed
+    local zc = QuestieLogDB.zoneCollapsed
+    local gc = QuestieLogDB.groupCollapsed
     local collapse = anyZoneExpanded
     for _, zoneName in ipairs(lastZoneOrder) do
         zc[zoneName] = collapse
@@ -1050,7 +1050,7 @@ local function toggleAllZones()
             gc[zoneName .. "||" .. subKey] = collapse
         end
     end
-    if QuestieGuideDB.showCompleted and #lastCompletedZones > 0 then
+    if QuestieLogDB.showCompleted and #lastCompletedZones > 0 then
         zc[COMPLETED_KEY] = collapse
         for _, zoneName in ipairs(lastCompletedZones) do
             gc[COMPLETED_KEY .. "||" .. zoneName] = collapse

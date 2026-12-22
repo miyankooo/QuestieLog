@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: Questie Guide
+## Title: Questie Log
 ## Notes: Lists the quests you can pick up now, grouped by zone and rated by XP, from QuestieDB.
 ## Author: miyanko
 ## Version: @project-version@
@@ -7,7 +7,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Map02
 ## X-Curse-Project-ID: 1785995
 ## Dependencies: QuestieDB
-## SavedVariables: QuestieGuideDB
+## SavedVariables: QuestieLogDB
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

@@ -1,5 +1,3 @@
-<img src="https://raw.githubusercontent.com/miyankooo/QuestieGuide/main/.github/icon.png" width="64" height="64" alt="">
-
 # Questie Guide
 
 Questie's quest data as a leveling guide, no Questie needed: every quest you can pick up now, and the best zone to go next.

@@ -98,7 +98,7 @@ local SUBCAT_LABEL = {
 local LAYOUT = {
     -- Fixed size, the window does not resize.
     FRAME_W = 680,
-    FRAME_H = 624,
+    FRAME_H = 640,
 
     -- Wide enough for the "Quest, zone or NPC name" placeholder.
     SEARCH_W = 200,

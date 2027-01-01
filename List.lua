@@ -205,6 +205,7 @@ local function CreateEmptyState(parent, text)
     empty:SetPoint("LEFT", 16, 0)
     empty:SetPoint("RIGHT", -16, 0)
     empty:SetJustifyH("CENTER")
+    empty:SetSpacing(4)
     empty:SetText(text)
     return empty
 end
@@ -257,6 +258,7 @@ local function acquireRow(index)
     row.text:SetPoint("LEFT", row, "LEFT", 0, 0)
     row.text:SetPoint("RIGHT", row, "RIGHT", 0, 0)
     row.text:SetWordWrap(true)
+    row.text:SetSpacing(4)
     rowPool[index] = row
     return row
 end
@@ -1006,7 +1008,7 @@ local function buildQuestList(frame)
     scroll:SetPoint("TOPLEFT", frame.Inset, "TOPLEFT", PADDING, -PADDING)
     scroll:SetPoint("BOTTOMRIGHT", frame.Inset, "BOTTOMRIGHT", -SCROLL_GUTTER, PADDING)
 
-    -- The empty state centres in the list's visible area. The scroll frame sits a level above the brown panel, which shares the Inset's level.
+    -- The empty state centres in the list's visible area.
     emptyState = CreateEmptyState(scroll, "")
     emptyState:Hide()
     frame.emptyState = emptyState
@@ -1059,6 +1061,7 @@ local function toggleAllZones()
     renderList()
 end
 
+ns.CreateButton = CreateButton
 ns.renderList = renderList
 ns.expandAndScrollToZone = expandAndScrollToZone
 ns.renderLoadingPlaceholder = renderLoadingPlaceholder

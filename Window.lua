@@ -18,13 +18,19 @@ local buildSearchBox = ns.buildSearchBox
 local toggleAllZones = ns.toggleAllZones
 local Snap = ns.Snap
 local HookTooltip = ns.HookTooltip
+local CreateButton = ns.CreateButton
 
--- The spacing role between related controls, and InputBoxTemplate's left cap, drawn 5 px outside the box (InputBoxTemplates.xml:49).
+-- The spacing roles between related controls and inside the inset, and InputBoxTemplate's left cap, drawn 5 px outside the box (InputBoxTemplates.xml:49).
 local GAP = 8
+local PADDING = 16
 local INPUT_ART = 5
 
--- The collections panel's ornaments, which a tool window leaves out.
-local BACKGROUND_CORNERS = { "BGCornerTopLeft", "BGCornerTopRight", "BGCornerBottomLeft", "BGCornerBottomRight" }
+-- The Auction House's dark panel over an inset's marble, stretched as Blizzard stretches it behind its own lists.
+local function DarkenInset(inset)
+    inset.Bg:SetHorizTile(false)
+    inset.Bg:SetVertTile(false)
+    inset.Bg:SetAtlas("auctionhouse-background-index")
+end
 
 -- Restores a saved position, or centres the frame.
 local function RestorePosition(frame, position)
@@ -58,19 +64,11 @@ local function MakeMovable(frame, name, strata, position)
     tinsert(UISpecialFrames, name)
 end
 
--- A tool window on ButtonFrameTemplate: portrait, title, close button, inset, attic and button bar come from the
--- template. The wardrobe's brown panel (CollectionsBackgroundTemplate, Mainline/SharedCollectionTemplates.xml) takes
--- the inset's place without its corner ornaments; Inset stays the content parent and draws nothing.
+-- A tool window on ButtonFrameTemplate, which brings the portrait, title, close button, inset, attic and button bar.
 local function CreateWindow(name, title, icon, width, height, position)
     local frame = CreateFrame("Frame", name, UIParent, "ButtonFrameTemplate")
     frame:SetSize(width, height)
-    frame.Inset.Bg:Hide()
-    frame.Inset.NineSlice:Hide()
-    local background = CreateFrame("Frame", nil, frame, "CollectionsBackgroundTemplate")
-    background:ClearAllPoints()
-    background:SetAllPoints(frame.Inset)
-    for _, corner in ipairs(BACKGROUND_CORNERS) do background[corner]:Hide() end
-    frame.Background = background
+    DarkenInset(frame.Inset)
     frame:SetTitle(title)
     frame:SetPortraitToAsset(icon)
 
@@ -85,22 +83,14 @@ local function CreateWindow(name, title, icon, width, height, position)
     return frame
 end
 
--- A MagicButtonTemplate bar button, 128 wide: the first takes the bottom-right corner, later ones chain leftwards.
--- MagicButton_OnLoad runs after the anchor so Blizzard applies its corner and neighbour spacing.
-local function AddBarButton(window, label, onClick, width)
-    local button = CreateFrame("Button", nil, window, "MagicButtonTemplate")
-    button:SetWidth(width or 128)
-    window.barButtons = window.barButtons or {}
-    local previous = window.barButtons[#window.barButtons]
-    if previous then
-        button:SetPoint("RIGHT", previous, "LEFT")
-    else
-        button:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT")
-    end
-    MagicButton_OnLoad(button)
-    button:SetText(label)
-    button:SetScript("OnClick", onClick)
-    window.barButtons[#window.barButtons + 1] = button
+-- The button bar's height: its 4 px border, a gap, a 24 px button and a gap.
+local BAR_BORDER = 4
+local BAR_H = BAR_BORDER + GAP + 24 + GAP
+
+-- A button in the bar, 128 wide, x in from the named bottom corner.
+local function CreateBarButton(window, label, point, x)
+    local button = CreateButton(window, label, 128)
+    button:SetPoint(point, x, BAR_BORDER + GAP)
     return button
 end
 
@@ -325,21 +315,25 @@ local function onWindowShow(frame)
     end)
 end
 
--- Builds the window on first open and returns it afterwards. The shared tool window keeps its place in QuestieLogDB.position; the primary action, Current Zone, takes the bar's bottom-right corner with Collapse All beside it.
+-- Builds the window on first open and returns it afterwards. The shared tool window keeps its place in QuestieLogDB.position; the primary action, Current Zone, stands right in the bar with Collapse All beside it.
 local function buildMainFrame()
     if ns.mainFrame then
         return ns.mainFrame
     end
     local frame = CreateWindow("QuestieLogFrame", ns.title, ADDON_ICON, LAYOUT.FRAME_W, LAYOUT.FRAME_H, QuestieLogDB.position)
+    FrameTemplate_SetButtonBarHeight(frame, BAR_H)
     buildQuestList(frame)
     buildSearchBox(frame)
     buildFilterDropdown(frame)
-    local currentZone = AddBarButton(frame, "Current Zone", jumpToCurrentZone)
+    local barRight = PANEL_INSET_RIGHT_OFFSET - PADDING
+    local currentZone = CreateBarButton(frame, "Current Zone", "BOTTOMRIGHT", barRight)
+    currentZone:SetScript("OnClick", jumpToCurrentZone)
     HookTooltip(currentZone, function(tooltip)
         GameTooltip_SetTitle(tooltip, "Current Zone")
         GameTooltip_AddNormalLine(tooltip, "Expands the zone you stand in and scrolls the list to it.")
     end)
-    frame.toggleAllButton = AddBarButton(frame, "Collapse All", toggleAllZones)
+    frame.toggleAllButton = CreateBarButton(frame, "Collapse All", "BOTTOMRIGHT", barRight - currentZone:GetWidth() - GAP)
+    frame.toggleAllButton:SetScript("OnClick", toggleAllZones)
     HookTooltip(frame.toggleAllButton, function(tooltip, button)
         GameTooltip_SetTitle(tooltip, button:GetText())
         GameTooltip_AddNormalLine(tooltip, "Collapses every zone while any is open, otherwise expands them all.")

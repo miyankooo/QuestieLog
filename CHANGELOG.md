@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/miyankooo/QuestieLog/compare/v2.0.0...v2.1.0) (2027-01-01)
+
+
+### Features
+
+* the window has the Auction House's dark panel and a roomier button bar ([45b23d3](https://github.com/miyankooo/QuestieLog/commit/45b23d3ee2e619a9c8959bc6d1250684c1300807))
+
 ## [2.0.0](https://github.com/miyankooo/QuestieLog/compare/v1.1.1...v2.0.0) (2026-12-22)
 
 
